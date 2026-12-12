@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf5f2">
+<title>Cronograma capilar | Maison de Moi</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #faf5f2;
+    --paper: #fffdfb;
+    --ink: #32242b;
+    --muted: #675861;
+    --berry: #783650;
+    --berry-dark: #602640;
+    --line: #eadbdc;
+    --rose: #f6e5eb;
+    --rose-dark: #9c4e6b;
+    --sage: #e4eee5;
+    --sage-dark: #365945;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 var(--sans); }
+  button, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--rose-dark);
+    outline-offset: 3px;
+  }
+  [hidden] { display: none !important; }
+  h1, h2, h3, p, dl, dd { margin: 0; }
+  h1, h2, h3 { font: 400 2rem/1.1 var(--serif); }
+  .wrap { width: min(1080px, calc(100% - 40px)); margin-inline: auto; }
+  .top { border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 70px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 11px; font: 1.37rem var(--serif); }
+  .monogram {
+    width: 32px; height: 34px; display: grid; place-items: center; border: 1px solid #cb9cae;
+    color: var(--berry); border-radius: 50% 50% 45% 45%; font: italic 1.12rem var(--serif);
+  }
+  main.wrap { padding-block: 28px 36px; }
+  .hero {
+    background: #f1dce5; border: 1px solid #e9cbd9; border-radius: 26px; padding: 34px;
+    display: grid; grid-template-columns: 1fr minmax(230px, 34%); align-items: end; gap: 26px;
+  }
+  .eyebrow { color: var(--berry); font-weight: 750; text-transform: uppercase; letter-spacing: .13em; font-size: .7rem; }
+  h1 { font-size: clamp(2.55rem, 6vw, 4.6rem); letter-spacing: -.057em; margin: 3px 0 9px; line-height: 1.02; }
+  .hero .intro { color: #614451; font-size: .95rem; }
+  .next {
+    display: grid; gap: 5px; text-align: left; width: 100%; border: 1px solid #dfb9cb; border-radius: 17px;
+    padding: 14px 16px; background: #fffafbc7;
+  }
+  .next:hover { background: var(--paper); }
+  .next-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .next-label span { width: 8px; height: 8px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+  #next-date { font: 1.45rem/1.16 var(--serif); }
+  .dashboard { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 22px; min-width: 0; }
+  .month-bar, .progress-head, .date-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .month-bar h2 { font-size: clamp(1.4rem, 3vw, 2rem); margin-top: 4px; }
+  .month-nav { display: flex; gap: 6px; }
+  .outline, .arrow {
+    min-height: 42px; background: var(--paper); border: 1px solid #ddc7cc; border-radius: 11px;
+    color: var(--berry-dark); padding-inline: 12px; font-size: .84rem; font-weight: 650;
+  }
+  .outline:hover, .arrow:hover { background: var(--rose); }
+  a.outline { display: inline-flex; align-items: center; text-decoration: none; }
+  .arrow { width: 42px; font-size: 1.4rem; padding: 0; line-height: 1; }
+  .weekdays, .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .weekdays { margin: 17px 0 5px; text-align: center; color: var(--muted); font-size: .73rem; font-weight: 650; }
+  .day {
+    position: relative; display: grid; place-items: center; min-height: 49px; border: 1px solid transparent;
+    border-radius: 11px; background: #faf6f4; font-size: .9rem; font-variant-numeric: tabular-nums;
+  }
+  .day[data-kind="wash"] { background: var(--rose); color: var(--berry-dark); font-weight: 750; }
+  .day[data-kind="mask"] { background: #edd7e6; color: #5d2b54; font-weight: 750; }
+  .day[data-kind="done"] { background: var(--sage); color: var(--sage-dark); font-weight: 750; }
+  .day[aria-pressed="true"] { border-color: var(--berry); box-shadow: inset 0 0 0 1px var(--berry); }
+  .day:hover { border-color: var(--rose-dark); }
+  .day[aria-current="date"] .number { text-decoration: underline; text-underline-offset: 4px; }
+  .day .mark { position: absolute; bottom: 4px; right: 7px; line-height: 1; font-size: .7rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 15px; margin-top: 14px; color: var(--muted); font-size: .75rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 9px; height: 9px; border-radius: 50%; background: #cf8ea8; }
+  .swatch.mask { background: #af77a6; }
+  .swatch.done { background: #6b9579; }
+  .progress-row { margin-bottom: 18px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+  .progress-head { font-weight: 700; font-size: .85rem; }
+  #progress-count { color: var(--berry); }
+  progress { display: block; width: 100%; height: 8px; margin: 8px 0 0; border: 0; appearance: none; }
+  progress::-webkit-progress-bar { background: #f2e4e9; border-radius: 8px; }
+  progress::-webkit-progress-value { background: var(--berry); border-radius: 8px; }
+  progress::-moz-progress-bar { background: var(--berry); border-radius: 8px; }
+  .date-head { color: var(--muted); font-size: .78rem; margin-bottom: 6px; align-items: start; }
+  .date-head .eyebrow { flex: none; }
+  #entry-title { font-size: 1.73rem; overflow-wrap: anywhere; }
+  .products { margin-top: 14px; display: grid; gap: 9px; }
+  .products div { background: #faf4f5; border-radius: 10px; padding: 8px 10px; }
+  dt { font-size: .72rem; color: var(--muted); }
+  dd { margin-top: 1px; font-size: .88rem; font-weight: 650; overflow-wrap: anywhere; }
+  .hint { color: var(--muted); font-size: .84rem; margin-top: 9px; }
+  .field { display: grid; gap: 5px; font-size: .83rem; font-weight: 650; min-width: 0; }
+  .extra-field { margin-top: 12px; }
+  textarea { width: 100%; min-width: 0; border: 1px solid #ddc7cc; border-radius: 9px; padding: 9px; background: white; resize: vertical; }
+  .primary {
+    width: 100%; min-height: 43px; background: var(--berry); color: white; border: 1px solid var(--berry);
+    border-radius: 10px; padding: 8px 12px; font-weight: 720; font-size: .88rem;
+  }
+  .primary:hover { background: var(--berry-dark); }
+  .primary[aria-pressed="true"] { background: var(--sage); color: var(--sage-dark); border-color: #a9c1ad; }
+  .entry-actions { margin-top: 12px; }
+  .cycle-card { margin-top: 18px; }
+  .cycle-title { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+  .cycle-title p { color: var(--muted); font-size: .84rem; }
+  .cycle-table { margin-top: 13px; width: 100%; border-collapse: collapse; text-align: left; font-size: .87rem; }
+  .cycle-table th, .cycle-table td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .cycle-table th { color: var(--muted); font-size: .75rem; }
+  .cycle-table tr:last-child td { border-bottom: 0; }
+  .cycle-date { border: 0; border-radius: 8px; color: var(--berry-dark); background: var(--rose); padding: 5px 8px; font-weight: 700; white-space: nowrap; }
+  .cycle-date[data-done="true"] { background: var(--sage); color: var(--sage-dark); }
+  #status { min-height: 1.3em; font-size: .81rem; color: var(--berry-dark); margin-top: 9px; }
+  #status:empty { min-height: 0; margin: 0; }
+  #storage-message { margin: 0 0 13px; color: var(--berry-dark); font-weight: 650; }
+  footer { text-align: center; color: var(--muted); font-size: .76rem; margin-top: 18px; }
+
+  @media (max-width: 670px) {
+    .wrap { width: calc(100% - 28px); }
+    .top .wrap { min-height: 58px; }
+    main.wrap { padding-top: 17px; }
+    .hero { grid-template-columns: 1fr; gap: 14px; padding: 21px; }
+    .dashboard { grid-template-columns: minmax(0, 1fr); }
+    .card { padding: 16px; }
+    .month-bar h2 { font-size: 1.25rem; }
+    .cycle-table th, .cycle-table td { padding: 8px 6px; }
+  }
+  @media (max-width: 380px) {
+    .wrap { width: calc(100% - 18px); }
+    .card { padding: 12px; }
+    .month-nav { gap: 4px; }
+    .month-nav .outline { padding-inline: 8px; }
+    .arrow { width: 36px; }
+    .day { min-height: 43px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="monogram" aria-hidden="true">M</span>Maison de Moi</div>
+    <a class="outline" href="beauty.html">← Beauty Room</a><a class="outline" href="#plano">Ver plano do ciclo</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="storage-message" role="status" hidden>Este navegador bloqueou o armazenamento. Os checks desta sessão podem se perder ao fechar a página.</p>
+  <section class="hero" aria-labelledby="page-title">
+    <div>
+      <h1 id="page-title">Cronograma capilar</h1>
+      <p class="intro">Raiz oleosa, pontas secas · Lavagem dia sim, dia não</p>
+    </div>
+    <button type="button" class="next" id="next">
+      <span class="next-label eyebrow">Próxima lavagem <span aria-hidden="true"></span></span>
+      <span id="next-date"></span>
+    </button>
+  </section>
+
+  <div class="dashboard">
+    <section class="card" aria-labelledby="month">
+      <div class="month-bar">
+        <div>
+          <p class="eyebrow">Calendário</p>
+          <h2 id="month" aria-live="polite"></h2>
+        </div>
+        <div class="month-nav">
+          <button class="arrow" type="button" id="previous" aria-label="Mês anterior">‹</button>
+          <button class="outline" type="button" id="today">Hoje</button>
+          <button class="arrow" type="button" id="following" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+      <div class="weekdays" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+      <div class="calendar" id="calendar" aria-label="Dias do mês"></div>
+      <div class="legend">
+        <span><i class="swatch" aria-hidden="true"></i>Lavagem</span>
+        <span><i class="swatch mask" aria-hidden="true"></i>Tratamento</span>
+        <span><i class="swatch done" aria-hidden="true"></i>Feita</span>
+      </div>
+    </section>
+
+    <section class="card" id="day-details" aria-labelledby="entry-title">
+      <div class="progress-row">
+        <div class="progress-head"><span id="progress-label">Ciclo de 14 dias</span><span id="progress-count"></span></div>
+        <progress id="progress" value="0" max="7" aria-labelledby="progress-label progress-count"></progress>
+      </div>
+      <div class="date-head"><time id="date"></time><span id="cycle-day" class="eyebrow"></span></div>
+      <h2 id="entry-title"></h2>
+      <dl id="products" class="products">
+        <div><dt>Shampoo</dt><dd id="entry-shampoo"></dd></div>
+        <div><dt>Tratamento</dt><dd id="entry-treatment"></dd></div>
+      </dl>
+      <p class="hint" id="hint"></p>
+      <label class="field extra-field" id="note-field" hidden>Observação <span class="hint" style="margin:0;font-weight:400">Opcional · como ficaram a raiz e as pontas?</span>
+        <textarea id="note" rows="2" maxlength="240"></textarea>
+      </label>
+      <div class="entry-actions" id="entry-actions" hidden>
+        <button class="primary" type="button" id="check" aria-pressed="false">Marcar lavagem como feita</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+  </div>
+
+  <section class="card cycle-card" id="plano" aria-labelledby="cycle-title">
+    <div class="cycle-title"><h2 id="cycle-title">Plano do ciclo</h2><p id="cycle-dates"></p></div>
+    <table class="cycle-table" aria-labelledby="cycle-title">
+      <thead><tr><th scope="col">Data</th><th scope="col">Shampoo</th><th scope="col">Condicionador ou tratamento</th></tr></thead>
+      <tbody id="cycle-rows"></tbody>
+    </table>
+  </section>
+  <footer>Os checks e as observações ficam neste navegador.</footer>
+</main>
+
+<script>
+  "use strict";
+
+  const DAY = 86400000;
+  const CYCLE = 14;
+  const STORAGE_KEY = "maison-de-moi-cronograma-capilar-v1";
+  const START_DATE = "2026-12-07";
+  const PLAN_VERSION = 3;
+  const byId = (id) => document.getElementById(id);
+  const todayParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(new Date()).reduce((parts, part) => ({ ...parts, [part.type]: part.value }), {});
+  const today = Date.parse(todayParts.year + "-" + todayParts.month + "-" + todayParts.day + "T00:00:00Z") / DAY;
+  const format = (day, options) => new Intl.DateTimeFormat("pt-BR", {
+    ...options, timeZone: "UTC"
+  }).format(new Date(day * DAY));
+  const dateKey = (day) => new Date(day * DAY).toISOString().slice(0, 10);
+  const dayFromKey = (key) => Date.parse(key + "T00:00:00Z") / DAY;
+  const startDay = dayFromKey(START_DATE);
+  const dateLabel = (day) => format(day, { day: "numeric", month: "long", weekday: "long" });
+  const capitalize = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+
+  const oil = "Wella Oil Reflections";
+  const genesis = "Kérastase Genesis";
+  const gloss = "Elseve rosa";
+  const basic = "Aplique o shampoo na raiz e o condicionador do meio às pontas.";
+  const oilWash = ["Lavagem de rotina", oil, "Condicionador " + oil, basic];
+  const panteneWash = ["Reconstrução", oil, "Ampola Pantene Reconstrução", "Dissolva as pérolas na palma da mão. Aplique do meio às pontas, aguarde 3 minutos e enxágue."];
+  const washPlan = {
+    1: oilWash,
+    3: ["Máscara para maciez", oil, "Máscara " + oil, "Aplique do meio às pontas e siga o tempo do seu rótulo."],
+    5: ["Lavagem de rotina", genesis, "Condicionador " + genesis, basic],
+    7: ["Lavagem para brilho", gloss, "Condicionador " + gloss, basic],
+    9: ["Máscara para brilho", gloss, "Máscara " + gloss, "Aplique do meio às pontas. Se for o Creme de Tratamento Antiporosidade Glycolic Gloss, deixe agir por 5 minutos."],
+    11: oilWash,
+    13: ["Lavagem de rotina", genesis, "Condicionador " + oil, basic]
+  };
+
+  function loadState(fallback) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (!saved) return fallback;
+      const checks = { ...saved.checks };
+      if (saved.planVersion === PLAN_VERSION) return { checks, planVersion: PLAN_VERSION };
+
+      const oldStartDate = "2026-12-08";
+      const oldStartCheck = checks[oldStartDate];
+      if (saved.planVersion === 2 && oldStartCheck?.day === 1 && oldStartCheck.shampoo === oil && oldStartCheck.treatment === oilWash[2]) {
+        delete checks[oldStartDate];
+        return initialState(checks, oldStartCheck.note);
+      }
+      return initialState(checks);
+    } catch (error) {
+      if (error.name !== "SyntaxError") byId("storage-message").hidden = false;
+      return fallback;
+    }
+  }
+
+  function initialState(checks = {}, movedNote = "") {
+    const notes = [checks[START_DATE]?.note, movedNote].filter(Boolean);
+    const note = [...new Set(notes)].join("\n");
+    return { checks: { ...checks, [START_DATE]: { ...routine(startDay), note } }, planVersion: PLAN_VERSION };
+  }
+
+  const state = loadState(initialState());
+  let next = nextWash();
+  let selected = next;
+  let month = firstOfMonth(selected);
+  saveState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      byId("storage-message").hidden = false;
+    }
+  }
+
+  function firstOfMonth(day, offset = 0) {
+    const date = new Date(day * DAY);
+    date.setUTCDate(1);
+    date.setUTCMonth(date.getUTCMonth() + offset);
+    return date.getTime() / DAY;
+  }
+
+  function plannedDay(day) {
+    const elapsed = day - startDay;
+    return elapsed < 0 ? null : elapsed % CYCLE + 1;
+  }
+
+  function cycleIndex(date) {
+    return Math.max(0, Math.floor((date - startDay) / CYCLE));
+  }
+
+  function routine(date) {
+    const day = plannedDay(date);
+    const hasAmpoule = day === 11 && cycleIndex(date) % 2 === 0;
+    const row = hasAmpoule ? panteneWash : washPlan[day];
+    if (!row) return null;
+    const [title, shampoo, treatment, hint] = row;
+    return { title, shampoo, treatment, hint, day, hasTreatment: day === 3 || day === 9 || hasAmpoule };
+  }
+
+  function savedCheck(day) {
+    return state.checks[dateKey(day)];
+  }
+
+  function nextWash() {
+    let date = Math.max(startDay, today);
+    if (!routine(date)) date++;
+    while (savedCheck(date)) date += 2;
+    return date;
+  }
+
+  function selectDate(day) {
+    selected = day;
+    month = firstOfMonth(day);
+    byId("status").textContent = "";
+    render();
+  }
+
+  function renderCalendar() {
+    const calendar = byId("calendar");
+    byId("month").textContent = capitalize(format(month, { month: "long", year: "numeric" }));
+    const offset = (new Date(month * DAY).getUTCDay() + 6) % 7;
+    const fragment = document.createDocumentFragment();
+    for (let slot = 0; slot < offset; slot++) fragment.append(document.createElement("span"));
+
+    const end = firstOfMonth(month, 1);
+    for (let day = month; day < end; day++) {
+      const entry = routine(day);
+      const completed = Boolean(savedCheck(day));
+      const kind = completed ? "done" : entry?.hasTreatment ? "mask" : entry ? "wash" : "rest";
+      const labels = { done: "Lavagem feita", mask: "Dia de tratamento", wash: "Dia de lavagem", rest: "Sem lavagem prevista" };
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "day";
+      button.dataset.day = day;
+      button.dataset.kind = kind;
+      button.setAttribute("aria-label", dateLabel(day) + ". " + labels[kind]);
+      button.setAttribute("aria-pressed", String(day === selected));
+      if (day === today) button.setAttribute("aria-current", "date");
+
+      const number = document.createElement("span");
+      number.className = "number";
+      number.textContent = new Date(day * DAY).getUTCDate();
+      button.append(number);
+      if (kind !== "rest") {
+        const mark = document.createElement("span");
+        mark.className = "mark";
+        mark.setAttribute("aria-hidden", "true");
+        mark.textContent = kind === "done" ? "✓" : kind === "mask" ? "✦" : "•";
+        button.append(mark);
+      }
+      fragment.append(button);
+    }
+    calendar.replaceChildren(fragment);
+  }
+
+  function renderCycle() {
+    const cycleStart = startDay + cycleIndex(selected) * CYCLE;
+    const shortDate = (day) => format(day, { day: "2-digit", month: "2-digit" });
+    byId("cycle-dates").textContent = shortDate(cycleStart) + " a " + shortDate(cycleStart + CYCLE - 1);
+    const rows = document.createDocumentFragment();
+    let count = 0;
+    for (let day = cycleStart; day < cycleStart + CYCLE; day += 2) {
+      const check = savedCheck(day);
+      const entry = check || routine(day);
+      if (check) count++;
+      const row = document.createElement("tr");
+      const dateButton = document.createElement("button");
+      dateButton.type = "button";
+      dateButton.className = "cycle-date";
+      dateButton.dataset.day = day;
+      dateButton.dataset.done = Boolean(check);
+      dateButton.textContent = (check ? "✓ " : "") + shortDate(day);
+      dateButton.setAttribute("aria-label", dateLabel(day) + (check ? ", lavagem feita" : ", ver produtos"));
+      row.insertCell().append(dateButton);
+      row.insertCell().textContent = entry.shampoo;
+      row.insertCell().textContent = entry.treatment;
+      rows.append(row);
+    }
+    byId("cycle-rows").replaceChildren(rows);
+    byId("progress-count").textContent = count + " de 7 feitas";
+    byId("progress").value = count;
+  }
+
+  function renderEntry() {
+    const completed = savedCheck(selected);
+    const day = plannedDay(selected);
+    const entry = completed || routine(selected);
+    const date = byId("date");
+    date.dateTime = dateKey(selected);
+    date.textContent = capitalize(dateLabel(selected));
+    byId("cycle-day").textContent = entry ? "Dia " + entry.day : (day ? "Dia " + day : "");
+    byId("entry-title").textContent = entry?.title || (day ? "Dia de intervalo" : "Antes do início");
+    const startLabel = format(startDay, { day: "numeric", month: "long", year: "numeric" });
+    byId("hint").textContent = entry?.hint || (day ? "Sua próxima lavagem é no dia seguinte." : "Este cronograma começa em " + startLabel + ".");
+    byId("hint").hidden = !byId("hint").textContent;
+    byId("products").hidden = !entry;
+    byId("note-field").hidden = !entry;
+    byId("entry-actions").hidden = !entry;
+    if (!entry) return;
+
+    byId("entry-shampoo").textContent = entry.shampoo;
+    byId("entry-treatment").textContent = entry.treatment;
+    const note = byId("note");
+    note.readOnly = Boolean(completed);
+    note.value = completed?.note ?? "";
+    const check = byId("check");
+    check.setAttribute("aria-pressed", String(Boolean(completed)));
+    check.textContent = completed ? "✓ Lavagem feita · Desfazer" : "Marcar lavagem como feita";
+  }
+
+  function render() {
+    next = nextWash();
+    const nextLabel = capitalize(dateLabel(next));
+    byId("next-date").textContent = next === today ? "Hoje · " + format(next, { day: "numeric", month: "long" }) : nextLabel;
+    renderCalendar();
+    renderCycle();
+    renderEntry();
+  }
+
+  byId("calendar").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-day]");
+    if (!button) return;
+    selectDate(Number(button.dataset.day));
+    byId("calendar").querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  });
+  byId("next").addEventListener("click", () => {
+    selectDate(next);
+    byId("day-details").scrollIntoView({ block: "nearest" });
+    byId("check").focus({ preventScroll: true });
+  });
+  byId("cycle-rows").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-day]");
+    if (!button) return;
+    selectDate(Number(button.dataset.day));
+    byId("day-details").scrollIntoView({ block: "nearest" });
+    byId("check").focus({ preventScroll: true });
+  });
+  byId("previous").addEventListener("click", () => {
+    month = firstOfMonth(month, -1);
+    renderCalendar();
+  });
+  byId("following").addEventListener("click", () => {
+    month = firstOfMonth(month, 1);
+    renderCalendar();
+  });
+  byId("today").addEventListener("click", () => selectDate(today));
+
+  byId("check").addEventListener("click", () => {
+    const key = dateKey(selected);
+    const note = byId("note").value.trim();
+    const previousCheck = savedCheck(selected);
+    Object.assign(state, loadState(state));
+    let message = "Lavagem marcada como feita.";
+    if (previousCheck) {
+      delete state.checks[key];
+      message = "Check desfeito.";
+    } else {
+      const entry = routine(selected);
+      if (!entry) return;
+      state.checks[key] = { ...entry, note };
+    }
+    saveState();
+    render();
+    if (previousCheck && !byId("note-field").hidden) byId("note").value = note;
+    byId("status").textContent = message;
+  });
+
+  render();
+</script>
+</body>
+</html>
